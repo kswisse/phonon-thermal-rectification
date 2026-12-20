@@ -1,0 +1,4 @@
+contrast,estimate,se,z,interpretation
+same-bias signed difference R_topo - R_triv,-0.030006357758452912,0.012062067712162112,-2.4876628513863905,not the mirror null; includes orientation/sign
+mirror null R_topo + R_triv (unpaired SE),0.006729966797114146,0.012062067712162112,0.5579447038195914,consistent with zero
+mirror null R_topo + R_triv (paired by seed index),0.006841053469664796,0.008352439897118862,0.8190485120431203,consistent with zero

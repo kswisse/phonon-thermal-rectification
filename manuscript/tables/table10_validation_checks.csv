@@ -1,0 +1,10 @@
+check,system,condition,n,value,se,note
+harmonic reciprocity,topological,"Phase II sweep, lamD=0",3,0.0010081173991086385,0.013050223629831189,R_s consistent with 0
+harmonic reciprocity,trivial,"Phase II sweep, lamD=0",3,0.0010574937533352705,0.013084331850437217,R_s consistent with 0
+harmonic reciprocity,topo,"Phase III, lamD=0",8,-0.013656962468060918,0.009214729943416242,R_s consistent with 0
+harmonic reciprocity,primary,"Phase III, lamD=0",8,0.0027753718568432027,0.008980039960401807,R_s consistent with 0
+harmonic reciprocity,topo,"Phase IV, harmonic",24,-0.001485085972748662,0.005482391427951217,R_s consistent with 0
+harmonic reciprocity,primary,"Phase IV, harmonic",16,-0.0001273414406712503,0.005939946453479671,R_s consistent with 0
+harmonic reciprocity,mechanical SSH,"Phase V, ordered harmonic",8,0.010006834801901178,0.021559270062222642,R_s consistent with 0
+equal temperature,topological,"T_L=T_R=1, lamD=0.1",3,1.2096551068767488e-05,5.090045330807637e-05,J consistent with 0
+linear response,topological,"dT=0.4, 10-seed rerun",10,-0.0066,0.0317,R_s consistent with 0
