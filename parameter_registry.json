@@ -1,0 +1,556 @@
+{
+  "units": "dimensionless (k = k_B = 1, mass scale O(1)); no SI or room-temperature claim",
+  "model_conventions": {
+    "bisl": {
+      "masses": "m_odd = m1, m_even = m2; N=20 for rectification, N=21 for edge-spectrum cross-check",
+      "springs": "nearest-neighbour k_n = 1 (harmonic baseline)",
+      "onsite_quartic": "U_on = lamD * sum_n x_n^4, force = -4 lamD x_n^3",
+      "bond_anharmonic": "V_n(r) = k r^2/2 + alpha r^3/3 + beta r^4/4, r = x_{n+1}-x_n; V'_n = k r + alpha r^2 + beta r^3",
+      "kinetic_energy": "T = 1/2 m xdot^2 (paper Eq. 1 misprint corrected; see MASTERPLAN D1)",
+      "langevin": "m xddot = -dV/dx - lam_i xdot + sqrt(2 lam_i T_i) xi_i; lam_i = lam on sites 0,N-1 only",
+      "temperature": "T_n = m_n <xdot_n^2> (k_B=1)",
+      "current": "J_{n+1/2} = -1/2 <(xdot_n + xdot_{n+1}) V'_n(r_n)>",
+      "rectification": "R_s = (|J_fwd| - |J_rev|)/(|J_fwd| + |J_rev|), fwd = hot-left; G_avg = (|J_fwd|+|J_rev|)/(2 dT)",
+      "winding": "SSH t1 = 1/m2, t2 = 1/m1; H_s = H_SSH - (t1+t2) I; E_j = t1+t2-omega_j^2"
+    },
+    "trivial_boundary_control": {
+      "family": "bulk trivial phase m1'=..., m2'=..., k=1 except first bond k1; boundary pinnings kappa_1, kappa_2, kappa_R chosen so in-gap mode sits at omega^2=2.5 with profile x = [u, 1, -1/4, -1/4, 1/16, ...]",
+      "u": 2.8838059241751437,
+      "c1_formula": "C1 = m1' u^2 / (m1' u^2 + m2' + 1/6); topo C1 = 0.750",
+      "primary_control": "k1 = 0.75, m1' = 0.5, m2' = 1.2195..., C1 = 0.750, kappa_R = 1",
+      "c1_matched_m2_2.0": "m1' = (3*2.0+0.5)/u^2, m2' = 2.0, k1 = 1.0, C1 = 0.750",
+      "pure_pinning": "m1' = 2.0, m2' = 0.5, k1 = 1.0, kappa_R = 1 (extra localized mode)"
+    },
+    "mechanical_ssh": {
+      "unit_mass": 1.0,
+      "t1": 0.5,
+      "t2": 2.0,
+      "c": 2.5,
+      "pinnings": "kappa_i = c - sum(adjacent springs) so diagonal of D is exactly c",
+      "chiral_operator": "Gamma = diag(+1,-1,+1,...); D - c I purely off-diagonal; Gamma (D-cI) Gamma^-1 = -(D-cI)",
+      "N": 19,
+      "sts_disorder": "t_n -> t_n (1 - sigma u_n), u_n ~ U(0,1); pinnings recomputed so diagonal stays c",
+      "onsite_disorder": "nonnegative |N(0,1)| on-site pinning, scaled to the same ||Delta D||_F as the STS partner",
+      "nnn_disorder": "random next-nearest-neighbour springs, scaled to the same ||Delta D||_F (harmonic diagnostics only)"
+    }
+  },
+  "integrator": {
+    "scheme": "BAOAB Langevin splitting (numba njit, fastmath, cache)",
+    "dt_paper_point": 0.05,
+    "production_protocol": "n_equil equilibration steps + n_blocks x block_len production steps; block averages retained",
+    "reported_error_bars": "standard error of independent trajectory means; block-series autocorrelation and reblocking checked in Phase VI"
+  },
+  "phases": {
+    "I_linear_baseline": {
+      "systems": {
+        "N20_topo": {
+          "N": 20,
+          "m1": 0.5,
+          "m2": 2.0,
+          "nu": 1.0,
+          "gap": {
+            "lo": 1.0,
+            "hi": 4.0,
+            "m1": 0.5,
+            "m2": 2.0
+          }
+        },
+        "N20_triv": {
+          "N": 20,
+          "m1": 2.0,
+          "m2": 0.5,
+          "nu": 1.2993906108397918e-17,
+          "gap": {
+            "lo": 1.0,
+            "hi": 4.0,
+            "m1": 2.0,
+            "m2": 0.5
+          }
+        },
+        "N21_topo": {
+          "N": 21,
+          "m1": 0.5,
+          "m2": 2.0,
+          "nu": 1.0,
+          "gap": {
+            "lo": 1.0,
+            "hi": 4.0,
+            "m1": 0.5,
+            "m2": 2.0
+          }
+        },
+        "N21_triv": {
+          "N": 21,
+          "m1": 2.0,
+          "m2": 0.5,
+          "nu": 1.2993906108397918e-17,
+          "gap": {
+            "lo": 1.0,
+            "hi": 4.0,
+            "m1": 2.0,
+            "m2": 0.5
+          }
+        }
+      }
+    },
+    "II_nemd_baseline": {
+      "N": 20,
+      "m1_topo": 0.5,
+      "m2_topo": 2.0,
+      "m1_triv_mirror": 2.0,
+      "m2_triv_mirror": 0.5,
+      "T_H": 1.5,
+      "T_C": 0.5,
+      "lam": 0.01,
+      "lamD": 0.1,
+      "dt": 0.05,
+      "n_seeds_per_direction": 8,
+      "production": {
+        "dt": 0.05,
+        "n_equil": 20000000,
+        "block_len": 100000,
+        "n_blocks": 120
+      }
+    },
+    "II_lambdaD_sweep": {
+      "lamD_values": [
+        0.0,
+        0.05,
+        0.1,
+        0.2,
+        0.4
+      ],
+      "n_seeds_per_direction": 3,
+      "production": {
+        "dt": 0.05,
+        "n_equil": 15000000,
+        "block_len": 100000,
+        "n_blocks": 80
+      }
+    },
+    "III_control": {
+      "mode_matching_harmonic_kw": {
+        "dt": 0.05,
+        "n_equil": 6000000,
+        "block_len": 200000,
+        "n_blocks": 40
+      },
+      "N": 20,
+      "conditions": [
+        {
+          "name": "main",
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "lamD": 0.1,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "lamD=0",
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "lamD": 0.0,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "lamD=0.05",
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "lamD": 0.05,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "lamD=0.20",
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "lamD": 0.2,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "lamD=0.40",
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "lamD": 0.4,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "dT=0.5",
+          "T_H": 1.25,
+          "T_C": 0.75,
+          "lam": 0.01,
+          "lamD": 0.1,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "dT=1.5",
+          "T_H": 1.75,
+          "T_C": 0.25,
+          "lam": 0.01,
+          "lamD": 0.1,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "lam=0.005",
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.005,
+          "lamD": 0.1,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "lam=0.020",
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.02,
+          "lamD": 0.1,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "dt=0.025",
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "lamD": 0.1,
+          "dt": 0.025,
+          "n_equil": 40000000,
+          "block_len": 200000,
+          "n_blocks": 120
+        }
+      ],
+      "seeds": {
+        "main": {
+          "topo": 32,
+          "primary": 32,
+          "c1m2": 16,
+          "pure": 16
+        },
+        "lamD=0": {
+          "topo": 8,
+          "primary": 8
+        },
+        "lamD=0.05": {
+          "topo": 16,
+          "primary": 16
+        },
+        "lamD=0.20": {
+          "topo": 16,
+          "primary": 16
+        },
+        "lamD=0.40": {
+          "topo": 16,
+          "primary": 16
+        },
+        "dT=0.5": {
+          "topo": 16,
+          "primary": 16
+        },
+        "dT=1.5": {
+          "topo": 16,
+          "primary": 16
+        },
+        "lam=0.005": {
+          "topo": 12,
+          "primary": 12
+        },
+        "lam=0.020": {
+          "topo": 12,
+          "primary": 12
+        },
+        "dt=0.025": {
+          "topo": 8,
+          "primary": 8
+        }
+      }
+    },
+    "IV_anharmonicity": {
+      "reference_temperature_for_force_matching": 1.0,
+      "normalization": {
+        "lamD": 0.1,
+        "T_ref": 1.0,
+        "beta": 3.115291077893064,
+        "alpha": 1.7650187188506143,
+        "rms_on_quartic": 12.065470463268385,
+        "rms_bond_quartic": 12.065470463268385,
+        "rms_bond_cubic": 3.0571020973593908,
+        "single_well": true,
+        "x_var_mean": 3.3250000000000126,
+        "r_var_mean": 0.9999999999999997
+      },
+      "model_configs": {
+        "harmonic": {
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 0.0
+        },
+        "onsite": {
+          "lamD": 0.1,
+          "alpha": 0.0,
+          "beta": 0.0
+        },
+        "bond_q_0.5": {
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 1.557645538946532
+        },
+        "bond_q": {
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 3.115291077893064
+        },
+        "bond_q_2": {
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 6.230582155786128
+        },
+        "bond_cq": {
+          "lamD": 0.0,
+          "alpha": 1.7650187188506143,
+          "beta": 3.115291077893064
+        }
+      },
+      "conditions": [
+        {
+          "name": "topo_harmonic",
+          "system": "topo",
+          "model": "harmonic",
+          "seeds": 24,
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 0.0,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "topo_onsite",
+          "system": "topo",
+          "model": "onsite",
+          "seeds": 24,
+          "lamD": 0.1,
+          "alpha": 0.0,
+          "beta": 0.0,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "topo_bond_q_0.5",
+          "system": "topo",
+          "model": "bond_q_0.5",
+          "seeds": 24,
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 1.557645538946532,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "topo_bond_q",
+          "system": "topo",
+          "model": "bond_q",
+          "seeds": 24,
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 3.115291077893064,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "topo_bond_q_2",
+          "system": "topo",
+          "model": "bond_q_2",
+          "seeds": 24,
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 6.230582155786128,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "topo_bond_cq",
+          "system": "topo",
+          "model": "bond_cq",
+          "seeds": 24,
+          "lamD": 0.0,
+          "alpha": 1.7650187188506143,
+          "beta": 3.115291077893064,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "primary_harmonic",
+          "system": "primary",
+          "model": "harmonic",
+          "seeds": 16,
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 0.0,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "primary_onsite",
+          "system": "primary",
+          "model": "onsite",
+          "seeds": 16,
+          "lamD": 0.1,
+          "alpha": 0.0,
+          "beta": 0.0,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "primary_bond_q",
+          "system": "primary",
+          "model": "bond_q",
+          "seeds": 16,
+          "lamD": 0.0,
+          "alpha": 0.0,
+          "beta": 3.115291077893064,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        },
+        {
+          "name": "primary_bond_cq",
+          "system": "primary",
+          "model": "bond_cq",
+          "seeds": 16,
+          "lamD": 0.0,
+          "alpha": 1.7650187188506143,
+          "beta": 3.115291077893064,
+          "T_H": 1.5,
+          "T_C": 0.5,
+          "lam": 0.01,
+          "dt": 0.05,
+          "n_equil": 20000000,
+          "block_len": 100000,
+          "n_blocks": 120
+        }
+      ]
+    },
+    "V_disorder": {
+      "N": 19,
+      "model": {
+        "t1": 0.5,
+        "t2": 2.0,
+        "c": 2.5,
+        "mass": 1.0
+      },
+      "T_H": 1.5,
+      "T_C": 0.5,
+      "lam": 0.01,
+      "lamD": 0.1,
+      "dt": 0.05,
+      "n_equil": 10000000,
+      "block_len": 100000,
+      "n_blocks": 100,
+      "seeds_per_direction": 4,
+      "n_realizations": 8,
+      "sigmas": [
+        0.1,
+        0.2,
+        0.4,
+        0.6
+      ],
+      "workers": 8,
+      "elapsed_s": 313.5936243534088,
+      "ordered_harmonic": {
+        "Sigma": 2.5,
+        "ipr": 0.8823529411780755,
+        "p1": 0.9375000000008527
+      },
+      "bisl_chiral_check": {
+        "ordered_residual": 0.0,
+        "disordered_10pct_mean": 0.8750973182187567,
+        "disordered_10pct_min": 0.4791564955047809,
+        "disordered_10pct_max": 1.5844537467963802
+      },
+      "normalization": "bond disorder t_n(1-sigma u_n); onsite and nnn matched to same ||Delta D||_F per realisation"
+    },
+    "VI_validation": {
+      "N": 20,
+      "T_H": 1.5,
+      "T_C": 0.5,
+      "lam": 0.01,
+      "lamD": 0.1,
+      "dt": 0.05,
+      "workers": 8,
+      "elapsed_s": 65.13213753700256,
+      "bootstrap_resamples": 10000
+    }
+  }
+}

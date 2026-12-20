@@ -77,7 +77,18 @@ scripts; no external configuration files are needed.
 - Figures: `figures/fig1..fig9_*.png`.
 - Required deliverables at project root: `results_summary.csv`, `simulation_log.csv`,
   `parameter_registry.json`, `convergence_report.md`, `reproducibility.md`,
-  `RESEARCH_AUDIT.md`.
+  `RESEARCH_AUDIT.md`, `SCIENTIFIC_VALIDATION_REPORT.md`, `EXECUTION_LOG.md`.
+
+## Validated milestone reruns (non-destructive)
+
+All original pilot outputs are preserved unmodified. The validation milestone added:
+
+```powershell
+python experiments/06_validation/validate_phase6_dt.py           # phase6_dt_validation.{csv,json}
+python experiments/03_control/revalidate_phase3.py               # phase3_revalidation.{csv,json}
+python experiments/04_anharmonicity/audit_phase4_normalization.py # phase4_norm_audit.{csv,json}
+python experiments/05_disorder/expand_phase5_disorder.py         # phase5_disorder_expanded.{csv,json}, fig8_disorder_robustness.png
+```
 
 ## Seeds and determinism
 

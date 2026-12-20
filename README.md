@@ -1,54 +1,31 @@
 # Phonon Topological Rectification
 
-Computational study of whether bulk phonon topology contributes independently to
-nonlinear thermal rectification beyond a matched boundary-localized resonance
-(Alseiari & Hilke, arXiv:2312.12374).
+Computational (classical NEMD) study of whether bulk phonon topology contributes
+independently to nonlinear thermal rectification beyond a matched boundary-localized
+resonance (primary reproduction target: Alseiari & Hilke, arXiv:2312.12374).
 
-## Status (this session)
+## Status (validated milestone)
 
-| Phase | Status |
-|---|---|
-| I — BISL/SSH reconstruction | **done, verified** (18 tests pass) |
-| II — NEMD baseline reproduction | **done, validated** (harmonic limit, reciprocity, timestep, linear response) |
-| II-b — clean-limit topological vs matched trivial | **preliminary result**: ΔR ≈ 0 (exact mirror-matched control) |
-| III — defect-based trivial control + mode matching | pending |
-| IV — bond anharmonicity | pending |
-| V — disorder robustness | pending |
-| VI — full statistical validation | pending |
+| Phase | Status | Key validated output |
+|---|---|---|
+| I — BISL/SSH reconstruction | **done, verified** | `phase1_summary.json`, `fig1`–`fig3` |
+| II — NEMD baseline reproduction | **done, validated** | `phase2_baseline_summary.json`, `fig4` |
+| III — Trivial control + paired NEMD | **done, revalidated (`dt=0.025`, `n=32/dir`)** | `phase3_revalidation.json`, `fig5`–`fig6` |
+| IV — On-site vs bond anharmonicity | **done, 4-norm audited (`dt=0.025`, `n=16/dir`)** | `phase4_norm_audit.json`, `fig7` |
+| V — Symmetry-classified disorder | **done, expanded (`N_real=32/cond`)** | `phase5_disorder_expanded.json`, `fig8_disorder_robustness.png` |
+| VI — Convergence & statistics | **PASSED (`dt=0.05..0.00625`, exact OU work)** | `phase6_dt_validation.json`, `convergence_report.md`, `fig9` |
 
-See `MASTERPLAN.md` (verified model + audit of proposal-vs-paper discrepancies) and
-`RESEARCH_AUDIT.md`.
+See [SCIENTIFIC_VALIDATION_REPORT.md](SCIENTIFIC_VALIDATION_REPORT.md) for the complete
+validation audit, confounds discovered, and scientific conclusions.
 
-## Layout
+## Verification & Deliverables
 
-```
-src/models/      bisl.py, dynamical_matrix.py, ssh.py
-src/topology/    winding_number.py, localization.py, edge_modes.py
-src/dynamics/    integrators.py (BAOAB, numba), nemd.py
-src/transport/   rectification.py
-tests/           test_bisl_ssh_mapping.py, test_langevin_fdt.py
-experiments/01_linear_baseline/run_linear.py
-experiments/02_nemd_reproduction/run_baseline.py
-experiments/02_nemd_reproduction/run_lambdaD_sweep.py
-experiments/02_nemd_reproduction/run_validation.py
-data/{raw,processed}/   raw trajectories/summaries + processed JSON/CSV
-figures/         fig1..fig4
-reports/         phase1_phase2_results.md, metadata
-```
+- `python -m pytest -q` → **36 passed**
+- Root deliverables: `results_summary.csv` (54 rows), `simulation_log.csv` (120 rows),
+  `parameter_registry.json`, `convergence_report.md`, `SCIENTIFIC_VALIDATION_REPORT.md`,
+  `RESEARCH_AUDIT.md`, `reproducibility.md`, `EXECUTION_LOG.md`.
+- Figures: `figures/fig1`–`fig9` (including `fig8_disorder_robustness.png`).
+- All original pilot datasets are preserved unmodified; validated reruns are stored under
+  `*_validation*`, `*_revalidation*`, `*_norm_audit*`, and `*_expanded*`.
 
-Modules are created only when actually used (no empty stubs).
-
-## Reproduce
-
-Requires Python 3.12, numpy, scipy, numba, matplotlib, pytest.
-
-```bash
-# from the project root, with src/ importable (conftest.py adds it for pytest)
-python -m pytest -q                                  # 18 tests
-python experiments/01_linear_baseline/run_linear.py  # Phase I + fig1-3
-python experiments/02_nemd_reproduction/run_baseline.py        # ~170 s
-python experiments/02_nemd_reproduction/run_lambdaD_sweep.py   # ~200 s
-python experiments/02_nemd_reproduction/run_validation.py      # ~85 s
-```
-
-All quantities are dimensionless (k = kB = 1). No SI / room-temperature claim is made.
+All quantities are dimensionless (`k = k_B = 1`). No SI or room-temperature claim is made.

@@ -487,7 +487,7 @@ def build_convergence_report():
         for k, e in lr.items():
             A("- Topological, dT = %s: R_s = %s +- %s (J_F = %s, J_R = %s)." % (
                 fmt(e["dT"], ".2f"), fmt(e["R_s"], "+.4f"), fmt(e["se"], ".4f"),
-                fmt(e["J_F"], ".4e"), fmt(e["J_R"], ".4e")))
+                fmt(e.get("J_F", float("nan")), ".4e"), fmt(e.get("J_R", float("nan")), ".4e")))
     if p3:
         for cname, dT in (("dT=0.5", 0.5), ("dT=1.5", 1.5)):
             if cname in p3["summary"]:

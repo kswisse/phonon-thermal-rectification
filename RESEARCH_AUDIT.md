@@ -1,74 +1,62 @@
-# RESEARCH_AUDIT.md (living draft — Phase I + II complete; III–VI pending)
+# RESEARCH_AUDIT.md (Post-Validation Audit — Phases I–VI Complete)
 
-This audit separates what is established from primary literature, what was reproduced,
-what is newly generated, and what remains. Computational study only — no experimental
-validation is claimed.
+Computational study only — no experimental validation is claimed. All quantities are
+dimensionless (`k = k_B = 1`).
 
 ## A. Literature-supported facts
 
-- Alseiari & Hilke, arXiv:2312.12374 (verified against the fetched full text):
-  BISL maps exactly onto SSH with `m_{2n+1}=1/t2`, `m_{2n}=1/t1`, `H_s = H_SSH − (t1+t2)I`,
-  `E_j = t1+t2−ω_j²`; single edge state at `ω=√(1/m1+1/m2)` for N even, t1<t2.
-- Rectification requires nonlinearity + asymmetry; reported magnitude is "a few percent".
-  Paper's convention: larger |J| when the cold reservoir is on the edge-state side.
-- Terraneo et al. 2002, Jiang et al. 2010, Ren et al. 2022, Su et al. 2026 exist as cited in
-  the proposal; only Alseiari & Hilke was used as the quantitative reproduction target here.
+- Alseiari & Hilke, arXiv:2312.12374: BISL maps exactly onto SSH (`m_{2n+1}=1/t_2`,
+  `m_{2n}=1/t_1`, `H_s = H_SSH − (t_1+t_2)I`, `E_j = t_1+t_2−ω_j²`); single edge mode
+  at `ω = √(1/m_1+1/m_2)` for `N` even, `t_1 < t_2`.
+- Rectification requires nonlinearity and asymmetry; reported magnitude is O(few %).
 
-## B. Successfully reproduced published results (Phase I + II)
+## B. Reproduced published results (Phase I–II)
 
-- BISL→SSH eigenvalue mapping exact to <1e-10; winding number ν=1 vs 0; edge states in
-  the topological phase, none in the N=21 trivial chain.
-- N=20 NEMD: |R| ≈ 1–2% the right order; sign matches the paper (cold-on-edge gives
-  larger current); harmonic limit R=0; equal-T zero current; timestep convergence.
-- Exact mirror control: the ν=0 mass-inverted chain has an identical boundary state and
-  reproduces the same |R|.
+- BISL→SSH eigenvalue mapping exact to `<1e-10`; winding `ν=1` vs `0`.
+- `N=20` topological edge mode: `ω=1.58114=√2.5`, `IPR=0.785`, `ξ≈1.44`, 99.6% left weight.
+- Baseline NEMD (`N=20, λ=0.01, λ_D=0.1, T_H=1.5, T_C=0.5`): `R_s = -0.0085 ± 0.0045`
+  (revalidated `dt=0.025`), matching sign (larger `|J|` when cold bath is on the edge-mode side).
+- Clean-limit exact mirror control (`triv_mirror`, `ν=0`, no pinning): `ΔR ≈ 0`.
 
-## C. Independently generated numerical results
+## C. Validated independent findings (Phases III–VI)
 
-- Quantitative edge diagnostics: ω=1.58114=√2.5, IPR=0.785, ξ≈1.44.
-- Clean-limit paired comparison: ΔR = R_topo − R_triv = −0.0068 ± 0.012 (consistent with 0).
-- λ_D sweep (3 seeds): |R| up to ~5%, G_avg decreasing 2.48e-3→1.25e-3.
-- Validation numbers (timestep, equal-T, linear response, FDT).
+1. **Phase VI convergence PASSED** (`data/processed/phase6_dt_validation.json`):
+   - Exact discrete OU work residual `res_O = (J_O_L - J_O_R - dE/dt)/|J|` is `≤0.05%` (`dt=0.05`),
+     `≤0.01%` (`dt=0.025`), and `0.00%` (`dt=0.0125, 0.00625`).
+   - The original 9.80% `primary rev` bath imbalance was pure small-sample noise (`n=4`) in
+     the continuous proxy `J_bath_R`. Over `n=32`, `z=-1.28`.
+   - The original `z=+3.82` timestep flag on `primary fwd` came from an anomalously tight
+     `n=8` variance (`std=3.47e-5` vs true `8.55e-5`). At `dt=0.025..0.00625`, `primary R_s`
+     is stable (`+0.1660 → +0.1766 → +0.1656`).
+2. **Phase III revalidated — and confound identified** (`data/processed/phase3_revalidation.json`):
+   - `topo R_s = -0.00847 ± 0.00453` (`95% CI [-0.01582, -0.00101]`)
+   - `primary R_s = +0.16844 ± 0.00439` (`95% CI [+0.16104, +0.17541]`)
+   - `ΔR = -0.17691 ± 0.00513` (`95% CI [-0.18716, -0.16717]`, `p(<0)=1.0000`).
+   - **Boundary audit**: although `ω, IPR, ξ, p1, C1` match `<1%`, `primary` introduces strong
+     pinning (`κ_L=[0.760, 3.211], κ_R=1.0`) and changes `m_R` from `2.0` to `0.5`, slashing
+     boundary on-site nonlinear RMS force from `(23.77, 23.77)` to `(0.97, 1.43)`.
+3. **Phase IV 4-normalization audit confirms confound** (`data/processed/phase4_norm_audit.json`):
+   - Under ALL 4 bond normalizations (`β_global=3.09`, `β_boundary=0.40`, `β_edge=1.87`,
+     `β_energy=5.73`), `primary` collapses from `+0.1843 ± 0.0068` (`onsite`) to `-0.0085..-0.0246`.
+   - `topo` flips from `-0.0106` (`onsite`) to `+0.0086..+0.0205` under all bond normalizations.
+   - Therefore, the `+17–18%` rectification in `primary` is driven by the asymmetric on-site
+     pinning interacting with `λ_D x^4`, NOT by trivial-resonance superiority.
+4. **Phase V expanded disorder study (`N_real=32/cond`)** (`data/processed/phase5_disorder_expanded.json`):
+   - **Localization robustness IS protected by chiral symmetry**: STS keeps `max|chiral|=8.9e-16`,
+     `<|Δω²|>=0.0000`, `in_window=1.00` for all `σ∈[0.1, 0.6]`; onsite collapses to `in_window=0.03`.
+   - **Rectification robustness is NOT protected by chiral symmetry**: the pilot `n=8` gap at
+     `σ=0.4` vanished at `N_real=32` (`+0.0004 ± 0.0161`). STS decays monotonically to `-0.0125 ± 0.0120`
+     at `σ=0.6`, whereas chiral-breaking onsite retains `-0.0573 ± 0.0175`.
 
-## D. Hypotheses supported by evidence
+## D. Hypothesis scorecard
 
-- **H1 (reproduction)**: supported — mapping, edge states, qualitative rectification and
-  sign reproduced.
-- **H2 (trivial resonance reproduces clean-limit rectification)**: supported in the clean
-  limit by the exact mirror-matched ν=0 control (ΔR consistent with 0).
+- **H1 (reproduction)**: **Supported.**
+- **H2 (trivial resonance reproduces clean-limit rectification)**: **Supported** by the exact mirror-matched `ν=0` control (`ΔR ≈ 0`).
+- **H3 (chiral symmetry protection confers rectification robustness)**: **Not supported** at `N_real=32` — linear spectral/localization robustness is decoupled from nonlinear thermal rectification robustness.
+- **H4 (bond anharmonicity alters rectification)**: **Supported** — removes the pinning-amplified rectification in `primary` and flips the sign of `topo` `R_s` under all 4 normalizations.
 
-## E. Hypotheses rejected or unresolved
+## E. Remaining limitations
 
-- **H3 (topological robustness advantage under symmetry-preserving disorder)**: **unresolved**
-  — Phase V not yet run. Clean-limit ΔR is zero, so the only plausible place for an
-  advantage is under perturbations that distinguish the two boundary states.
-- **H4 (bond anharmonicity changes magnitude/range)**: **unresolved** — Phase IV not run.
-
-## F. Numerical and physical limitations
-
-- Classical 1D dimensionless model; no quantum/Bose-Einstein statistics, no real material
-  constants, no 3D/multi-branch physics. No room-temperature claim.
-- Statistics: R_s per point has SE ~1.5–2.5% (3 seeds); the λ_D *growth trend* is within
-  noise. Paper used ~100 configs × 2e10... (100 × 2e5 steps over ~10^7 time); our budget
-  is smaller. Full block/autocorrelation/bootstrap analysis (Phase VI) is partial (block SE
-  and seed-based SE only).
-- Mirror control is exact only because of the odd-site termination; a defect-based
-  trivial control (added boundary mass/spring) has not yet been built.
-
-## G. Potential novelty
-
-- The controlled statement that a ν=0 boundary state matched by symmetry reproduces the
-  clean-limit rectification (ΔR=0) is a useful negative baseline. Any topological claim
-  must come from Phase V (disorder), not from the clean limit.
-
-## H. Remaining work before manuscript submission
-
-1. Phase III: defect-based trivial boundary control + explicit mode-matching optimization
-   (frequency, ξ, IPR, contact weight), residual mismatch table, paired NEMD.
-2. Phase IV: bond cubic-quartic anharmonicity with justified normalization; compare with
-   on-site quartic.
-3. Phase V: symmetry-preserving vs symmetry-breaking disorder; real-space topological
-   diagnostic; paired realizations; strength sweep.
-4. Phase VI: block averaging / autocorrelation / bootstrap CIs for ΔR; more seeds to
-   resolve the λ_D trend.
-5. Figures 5–9 and final report sections; retraction and citation checks.
+- Classical 1D dimensionless oscillator chains; no quantum/Bose-Einstein statistics or real materials.
+- Designing a pinning-free, mass-matched trivial defect control that preserves boundary `F_rms`
+  without introducing on-site pinning asymmetry remains open future work.
