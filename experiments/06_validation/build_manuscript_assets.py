@@ -122,8 +122,8 @@ def figure1():
 
     ax = axes[1]
     n = np.arange(1, 21)
-    p_t = np.asarray(mm["topo_ref"]["spectrum"]["p"], dtype=float)
-    p_v = np.asarray(mm["triv_mirror"]["spectrum"]["p"], dtype=float)
+    p_t = np.asarray(mm["topo_ref"]["diag"]["modes"][0]["p"], dtype=float)
+    p_v = np.asarray(mm["triv_mirror"]["diag"]["modes"][0]["p"], dtype=float)
     ax.semilogy(n, np.maximum(p_t, 1e-12), "-o", color=BLUE, ms=3.2,
                 label=r"$\nu=1$ (left edge)")
     ax.semilogy(n, np.maximum(p_v, 1e-12), "--s", color=ORANGE, ms=3.0,
@@ -325,7 +325,7 @@ def figure4():
     ax.set_xticklabels(labels)
     ax.set_ylabel(r"Signed $R_s$")
     ax.set_ylim(-0.045, 0.215)
-    ax.set_title("Rectification under matched nonlinear force")
+    ax.set_title("Rectification under four anharmonicity normalizations", fontsize=8.0)
     ax.legend(frameon=False, loc="upper right")
     ax.grid(alpha=0.25, axis="y")
     panel(ax, "a")
@@ -473,7 +473,7 @@ def figure6():
     ax.invert_xaxis()
     ax.set_xlabel(r"Timestep $\Delta t$ (finer $\rightarrow$)")
     ax.set_ylabel("Max relative residual (%)")
-    ax.set_title("Exact energy balance")
+    ax.set_title("Energy-balance residual")
     ax.legend(frameon=False, loc="lower left")
     ax.grid(alpha=0.25, which="major")
     panel(ax, "b", x=-0.18, y=1.13)
