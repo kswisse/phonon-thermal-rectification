@@ -60,7 +60,7 @@ where `λ_n = λ` on sites `1` and `N` and zero in the interior, and `T_1 = T_L`
 The harmonic BISL dynamical matrix is `D = M^{-1/2} K M^{-1/2}`, with eigenvalues `ω_j^2` and mass-weighted eigenvectors `u_j`; the physical displacement is `x = M^{-1/2}u`. The strain matrix of the `N-1` nonzero modes is [1]
 
 $$
-(H_s)_{nn} = -\left(\frac{1}{m_n}+\frac{1}{m_{n+1}}\right), \qquad (H_s)_{n,n\pm1} = \frac{1}{m_{n\mp1}}.
+(H_s)_{nn} = -\left(\frac{1}{m_n}+\frac{1}{m_{n+1}}\right), \qquad (H_s)_{n,n-1} = \frac{1}{m_n}, \qquad (H_s)_{n,n+1} = \frac{1}{m_{n+1}}.
 $$
 
 With `t_1 = 1/m_2`, `t_2 = 1/m_1`, the matrix `H_SSH = H_s + (t_1+t_2)I` is the SSH chain with zero diagonal and alternating hoppings `t_1, t_2, t_1, ...`. Its eigenvalues satisfy

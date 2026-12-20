@@ -325,7 +325,7 @@ def figure4():
     ax.set_xticklabels(labels)
     ax.set_ylabel(r"Signed $R_s$")
     ax.set_ylim(-0.045, 0.215)
-    ax.set_title("Rectification under four anharmonicity normalizations", fontsize=8.0)
+    ax.set_title("On-site vs four bond-anharmonicity models", fontsize=8.0)
     ax.legend(frameon=False, loc="upper right")
     ax.grid(alpha=0.25, axis="y")
     panel(ax, "a")
