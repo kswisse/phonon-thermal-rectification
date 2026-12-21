@@ -1,6 +1,10 @@
 # Bulk Topology and Nonlinear Thermal Rectification in an SSH-Inspired Phononic Chain: A Critical Validation Study
 
-**Authors and affiliations:** to be completed by the submitting authors.
+**Author:** Nguyen Dinh Trong Khang
+
+**Affiliation:** Independent Researcher, Ho Chi Minh City, Vietnam
+
+**Corresponding author:** nguyendinhtrongkhang2212@gmail.com
 
 **Manuscript status:** prepared from repository checkpoint `bc7435a`; no new simulations were run for this manuscript.
 
@@ -456,6 +460,18 @@ The scientific interpretation is narrower than the original project hypothesis. 
 No new simulations are proposed as necessary for the claims made here. The manuscript is a validation and scope-setting study: it preserves the reproducible baseline, corrects the statistical and control interpretations, and defines the minimum conditions for a future causal test.
 
 ---
+
+## Funding
+
+This research received no external funding.
+
+## Declaration of Competing Interests
+
+The author declares no competing interests.
+
+## CRediT Authorship Contribution Statement
+
+Nguyen Dinh Trong Khang: Conceptualization, methodology, software, validation, formal analysis, investigation, data curation, visualization, project administration, writing – original draft, and writing – review & editing. The author was responsible for all aspects of the research.
 
 ## Data and Code Availability
 
