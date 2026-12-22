@@ -23,9 +23,9 @@ function Figure(el)
   end
 end
 
--- Table 1 (protocols by phase) has nine columns and is readable only in
--- landscape orientation.  Keep its manual caption on the same landscape
--- page.  Other tables stay in portrait orientation.
+-- Table 1 (protocols by phase) has nine columns.  Keep it on a normal
+-- portrait page like the rest of the manuscript and use a compact font
+-- and tighter column padding so that it fits.
 function Blocks(blocks)
   -- Center the title, author, affiliation, corresponding-author, and
   -- manuscript-status block on the first page.  The Markdown source keeps
@@ -60,10 +60,10 @@ function Blocks(blocks)
         and out[#out].t == "Para"
         and pandoc.utils.stringify(out[#out]):match("^Table 1%.") then
       local caption = out:remove(#out)
-      out:insert(pandoc.RawBlock("latex", "\\begin{landscape}"))
+      out:insert(pandoc.RawBlock("latex", "\\begingroup\\scriptsize\\setlength{\\tabcolsep}{2pt}"))
       out:insert(caption)
       out:insert(block)
-      out:insert(pandoc.RawBlock("latex", "\\end{landscape}"))
+      out:insert(pandoc.RawBlock("latex", "\\endgroup"))
     else
       if block.t == "Table" and #out > 0
           and out[#out].t == "Para"

@@ -204,7 +204,7 @@ The phases use different numerical settings. Table 1 summarizes them. Three diff
 **Table 1.** Simulation protocols by phase. Full parameters are in the [Markdown table](tables/table1_protocols.md); machine-readable values are in the [CSV table](tables/table1_protocols.csv).
 
 | Phase | System | $N$ | Potential | $\Delta t$ | Equilibration | Production | Seeds/direction | Integrator |
-|-------|--------------|----:|--------------|----------------------------:|--------------|--------------|------------|----------|
+|------|-------------|-----:|-------------|--------------|------------|------------|-------------|---------------|
 | I | BISL harmonic | $20, 21$ | harmonic | — | — | — | — | exact diagonalization |
 | II | BISL baseline | $20$ | on-site, $\lambda_{\mathrm{D}} = 0.1$ | $0.05$ | $2.0 \times 10^{7}$ steps | $120 \times 10^{5}$ steps | $8$ | BAOAB, `fastmath=True` |
 | II | BISL sweep | $20$ | on-site, $\lambda_{\mathrm{D}} = 0$–0.4 | $0.05$ | $1.5 \times 10^{7}$ steps | $80 \times 10^{5}$ steps | $3$ | BAOAB, `fastmath=True` |
@@ -214,7 +214,7 @@ The phases use different numerical settings. Table 1 summarizes them. Three diff
 | IV-a | BISL normalization audit | $20$ | on-site or bond quartic | $0.025$ | $2.0 \times 10^{5}$ time | $4.0 \times 10^{5}$ time, 80 blocks | $16$ | BAOAB, `fastmath=False` |
 | V | Mechanical SSH | $19$ | on-site, $\lambda_{\mathrm{D}} = 0.1$ | $0.05$ | $5.0 \times 10^{5}$ (pilot); $2.5 \times 10^{5}$ (new) | same as equilibration | 4 (pilot); 2 (new); 32 realizations | BAOAB, `fastmath=True` |
 | VI | BISL convergence | $20$ | on-site, $\lambda_{\mathrm{D}} = 0.1$ | $0.05$ | $2.0 \times 10^{7}$ or $4.0 \times 10^{7}$ steps | $120$ or $240 \times 10^{5}$ steps | $4$ | BAOAB, `fastmath=True` |
-| VI-dt | BISL timestep validation | $20$ | on-site, $\lambda_{\mathrm{D}} = 0.1$ | $0.05, 0.025, 0.0125, 0.00625$ | $3.0 \times 10^{5}$ time | $3.0 \times 10^{5}$ time, 100 blocks | $8$ | BAOAB, `fastmath=False`, exact work |
+| VI-dt | BISL timestep validation | $20$ | on-site, $\lambda_{\mathrm{D}} = 0.1$ | $0.05$, $0.025$, $0.0125$, $0.00625$ | $3.0 \times 10^{5}$ time | $3.0 \times 10^{5}$ time, 100 blocks | $8$ | BAOAB, `fastmath=False`, exact work |
 
 ### 3.4 Statistical treatment
 

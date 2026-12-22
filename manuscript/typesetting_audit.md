@@ -10,7 +10,7 @@
 - All 12 Markdown tables regenerated with mathematical headers and cells; zero raw `_` or `^` outside math mode.
 - All 6 figures rebuilt (PNG + PDF) with serif text and serif math (`DejaVu Serif`, `dejavuserif`), and normalized labels.
 - 19 display equations numbered (1)–(19); key cross-references added to Eq. (3) and Eq. (11).
-- Manuscript PDF rebuilt with Pandoc + XeLaTeX: 20 pages, 6 embedded PNGs, 1 landscape page (p. 7), no LaTeX errors or warnings.
+- Manuscript PDF rebuilt with Pandoc + XeLaTeX: 19 pages, all A4 portrait, 6 embedded PNGs, no LaTeX errors or warnings. The title block is centered and Table 1 fits on a normal portrait page.
 
 ## Blocker items
 
@@ -48,13 +48,13 @@
 
 **After:** `DejaVu Serif` with `dejavuserif` math; labels $\lambda_{\mathrm{D}}$, $R_{\mathrm{s}}$, $G_{\mathrm{avg}}$, $\Delta R_{\mathrm{s}}$, $N_{\mathrm{real}} = 32$, $|J_{\mathrm{F}}|$, $|J_{\mathrm{R}}|$, $\lvert\Delta\omega^2\rvert$. All six figures rebuilt as PNG (300 dpi) and PDF.
 
-### B5. Table 1 landscape and numeric-column collisions
+### B5. Table 1 page size and numeric-column collisions
 
 **File/locations:** `manuscript/manuscript.md` lines 206–207 (Table 1), 295–298 (Table 4), 331–337 (Table 6), 351–360 (Table 7); `manuscript/pdf_layout.lua` lines 45–53.
 
 **Before:** Table 1 `dt` cell `0.05, 0.025, 0.0125, 0.00625` overlapped the Equilibration column; Table 4 `J_F`/`J_R` values wrapped and the two-row table split across pages; Table 7 confidence intervals wrapped onto two lines.
 
-**After:** column separator widths adjusted; Table 4 currents/conductance moved to the column headers with factor $(\times 10^{-3})$; Table 4 kept on one page with its caption via the PDF layout filter.
+**After:** Table 1 moved from a landscape page to a normal A4 portrait page, with a compact table font, tighter column padding, and rebalanced column widths; the $\Delta t$ sweep values are separate math spans so they can wrap cleanly. Table 4 currents/conductance moved to the column headers with factor $(\times 10^{-3})$; Table 4 kept on one page with its caption via the PDF layout filter.
 
 ### B6. Monospace font with slashed zero in code spans
 
@@ -202,6 +202,6 @@
 
 - `python experiments/06_validation/build_manuscript_assets.py` — rebuilt all figures and Markdown tables; CSV files unchanged.
 - `python manuscript/build_pdf.py` — built `manuscript/manuscript.pdf` with exit code 0 and no LaTeX warnings.
-- PDF check: 20 pages; 6 embedded PNG images; one landscape page (p. 7) with no header/footer; fonts are Latin Modern serif/math and Latin Modern Mono.
+- PDF check: 19 pages, all A4 portrait; 6 embedded PNG images; fonts are Latin Modern serif/math and Latin Modern Mono. The title block is centered, and Table 1 and its caption are on a normal portrait page with no column overlap.
 - Raw `_`/`^` check: zero outside math in all 12 `manuscript/tables/*.md`; remaining visible underscores in the PDF belong only to genuine code identifiers/file paths (`p_less_zero`, JSON paths).
 - `git diff 2aa7dc7 -- data figures` is empty; no simulation was run.
