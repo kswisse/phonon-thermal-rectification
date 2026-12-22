@@ -27,6 +27,31 @@ end
 -- landscape orientation.  Keep its manual caption on the same landscape
 -- page.  Other tables stay in portrait orientation.
 function Blocks(blocks)
+  -- Center the title, author, affiliation, corresponding-author, and
+  -- manuscript-status block on the first page.  The Markdown source keeps
+  -- these as normal left-aligned paragraphs for GitHub readability.
+  if #blocks > 1 and blocks[1].t == "Header" and blocks[1].level == 1 then
+    local hr = nil
+    for j = 2, #blocks do
+      if blocks[j].t == "HorizontalRule" then
+        hr = j
+        break
+      end
+    end
+    if hr then
+      local front = pandoc.Blocks({})
+      front:insert(pandoc.RawBlock("latex", "\\begin{center}"))
+      for j = 1, hr - 1 do
+        front:insert(blocks[j])
+      end
+      front:insert(pandoc.RawBlock("latex", "\\end{center}"))
+      for j = hr, #blocks do
+        front:insert(blocks[j])
+      end
+      blocks = front
+    end
+  end
+
   local out = pandoc.Blocks({})
   local i = 1
   while i <= #blocks do
