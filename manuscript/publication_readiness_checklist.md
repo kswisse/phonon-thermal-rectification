@@ -10,7 +10,7 @@
 |---|---|---|
 | **Resolved** | Original causal claim that bulk topology independently causes or does not cause rectification | The manuscript explicitly does not make this claim. Table 9 marks the independent bulk-topology contribution as unresolved. |
 | **Resolved** | Phase III control presented as a topology test | The control is identified as confounded by terminal mass, pinning, LDOS, and boundary nonlinear force. |
-| **Resolved** | Phase II statistic presented with an unclear magnitude/mirror convention | The mirror null is defined as `R_s,topo + R_s,triv = 0`, and the same-bias signed difference is reported separately as not the mirror test. Both baseline estimates (1–2% point estimates) are reported as compatible with zero at the approximate 95% level. |
+| **Resolved** | Phase II statistic presented with an unclear magnitude/mirror convention | The mirror null is defined as $R_{\mathrm{s,topo}} + R_{\mathrm{s,triv}} = 0$, and the same-bias signed difference is reported separately as not the mirror test. Both baseline estimates (1–2% point estimates) are reported as compatible with zero at the approximate 95% level. |
 | **Resolved** | Inaccurate claim that the exact-work residual is identically zero at small timesteps | The total-energy balance residual compares exact thermostat work with the observed energy change and can include finite-timestep BAOAB drift. Residuals are reported as `0.00348%` and `0.000745%`, not zero. |
 
 **Current blockers: none.** If the authors later decide to claim that bulk topology has no independent effect, a clean matched-boundary control would become a blocker. The present manuscript avoids that claim.

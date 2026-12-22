@@ -40,7 +40,17 @@ function Blocks(blocks)
       out:insert(block)
       out:insert(pandoc.RawBlock("latex", "\\end{landscape}"))
     else
-      out:insert(block)
+      if block.t == "Table" and #out > 0
+          and out[#out].t == "Para"
+          and pandoc.utils.stringify(out[#out]):match("^Table 4%.") then
+        -- Keep the two-row Table 4 on one page with its caption.
+        local caption = out:remove(#out)
+        out:insert(pandoc.RawBlock("latex", "\\newpage"))
+        out:insert(caption)
+        out:insert(block)
+      else
+        out:insert(block)
+      end
     end
     i = i + 1
   end

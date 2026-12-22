@@ -6,6 +6,7 @@ No simulations are run.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -34,7 +35,7 @@ YELLOW = "#E69F00"
 GREY = "#555555"
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",
+    "font.family": "DejaVu Serif",
     "font.size": 9,
     "axes.titlesize": 9.5,
     "axes.labelsize": 9,
@@ -45,7 +46,7 @@ plt.rcParams.update({
     "lines.linewidth": 1.4,
     "lines.markersize": 4.5,
     "errorbar.capsize": 2.5,
-    "mathtext.fontset": "dejavusans",
+    "mathtext.fontset": "dejavuserif",
     "savefig.dpi": 300,
     "figure.dpi": 150,
 })
@@ -66,24 +67,234 @@ def panel(ax, letter: str, x: float = -0.16, y: float = 1.04):
             fontsize=10, va="bottom", ha="left")
 
 
+# Presentation-only maps for the Markdown tables.  The CSV files keep the
+# machine-readable column names and raw values.
+TABLE_SPECS = {
+    "table1_protocols.md": {
+        "headers": {"N": "$N$", "dt": r"$\Delta t$", "Seeds": "Seeds/direction"},
+        "values": {
+            "Integrator": {
+                "BAOAB, fastmath=True": "BAOAB, `fastmath=True`",
+                "BAOAB, fastmath=False": "BAOAB, `fastmath=False`",
+                "BAOAB, fastmath=False, exact OU work": "BAOAB, `fastmath=False`, exact OU work",
+            },
+        },
+    },
+    "table2_topology_diagnostics.md": {
+        "headers": {
+            "config": "Configuration", "N": "$N$", "m1": "$m_1$", "m2": "$m_2$",
+            "t1": "$t_1$", "t2": "$t_2$", "nu": r"$\nu$",
+            "nu_analytic": r"$\nu_{\mathrm{analytic}}$",
+            "gap_lo": r"$\omega_{\mathrm{lo}}^2$", "gap_hi": r"$\omega_{\mathrm{hi}}^2$",
+            "n_edge": r"$n_{\mathrm{edge}}$", "mode_index": "Mode",
+            "omega2": r"$\omega^2$", "omega": r"$\omega$",
+            "ipr": r"$\mathrm{IPR}$", "xi_left": r"$\xi_{\mathrm{L}}$",
+            "xi_right": r"$\xi_{\mathrm{R}}$",
+            "edge_weight_left": r"$w_{\mathrm{L}}$",
+            "edge_weight_right": r"$w_{\mathrm{R}}$", "side": "Side",
+        },
+        "values": {
+            "config": {"N20_topo": "N20 topo", "N20_triv": "N20 triv",
+                       "N21_topo": "N21 topo", "N21_triv": "N21 triv"},
+        },
+    },
+    "table3_phase2_baseline.md": {
+        "headers": {
+            "system": "System", "J_forward": r"$J_{\mathrm{F}}$",
+            "J_forward_se": r"$\mathrm{SE}(J_{\mathrm{F}})$",
+            "J_reverse": r"$J_{\mathrm{R}}$",
+            "J_reverse_se": r"$\mathrm{SE}(J_{\mathrm{R}})$",
+            "R_s": r"$R_{\mathrm{s}}$", "se_R_s": r"$\mathrm{SE}(R_{\mathrm{s}})$",
+            "R": "$R$", "G_avg": r"$G_{\mathrm{avg}}$",
+        },
+    },
+    "table3b_phase2_mirror_contrasts.md": {
+        "headers": {"contrast": "Contrast", "estimate": "Estimate",
+                    "se": r"$\mathrm{SE}$", "z": "$z$", "interpretation": "Interpretation"},
+        "values": {
+            "contrast": {
+                "same-bias signed difference R_topo - R_triv":
+                    r"Same-bias signed difference $R_{\mathrm{s,topo}} - R_{\mathrm{s,triv}}$",
+                "mirror null R_topo + R_triv (unpaired SE)":
+                    r"Mirror null $R_{\mathrm{s,topo}} + R_{\mathrm{s,triv}}$ (unpaired SE)",
+                "mirror null R_topo + R_triv (paired by seed index)":
+                    r"Mirror null $R_{\mathrm{s,topo}} + R_{\mathrm{s,triv}}$ (paired by seed index)",
+            },
+        },
+    },
+    "table4_phase2_lambdaD_sweep.md": {
+        "headers": {
+            "system": "System", "lamD": r"$\lambda_{\mathrm{D}}$",
+            "J_F": r"$J_{\mathrm{F}}$", "J_F_se": r"$\mathrm{SE}(J_{\mathrm{F}})$",
+            "J_R": r"$J_{\mathrm{R}}$", "J_R_se": r"$\mathrm{SE}(J_{\mathrm{R}})$",
+            "R_s": r"$R_{\mathrm{s}}$", "R_s_se": r"$\mathrm{SE}(R_{\mathrm{s}})$",
+            "R": "$R$", "G_avg": r"$G_{\mathrm{avg}}$",
+        },
+        "values": {"system": {"trivial": "trivial mirror"}},
+    },
+    "table5_phase3_transport.md": {
+        "headers": {
+            "system": "System", "J_forward": r"$J_{\mathrm{F}}$",
+            "J_forward_se": r"$\mathrm{SE}(J_{\mathrm{F}})$",
+            "J_reverse": r"$J_{\mathrm{R}}$",
+            "J_reverse_se": r"$\mathrm{SE}(J_{\mathrm{R}})$",
+            "R_s": r"$R_{\mathrm{s}}$", "se_R_s": r"$\mathrm{SE}(R_{\mathrm{s}})$",
+            "ci95_low": "95% CI low", "ci95_high": "95% CI high",
+            "G_avg": r"$G_{\mathrm{avg}}$",
+            "exact_res_fwd_pct": "Exact residual forward (%)",
+            "exact_res_rev_pct": "Exact residual reverse (%)",
+        },
+        "values": {"system": {"topo": "topological", "primary": "primary control"}},
+    },
+    "table6_phase3_mode_audit.md": {
+        "headers": {
+            "system": "System", "n_in_gap": r"$n_{\mathrm{gap}}$", "omega": r"$\omega$",
+            "omega2": r"$\omega^2$", "ipr": r"$\mathrm{IPR}$", "xi": r"$\xi$",
+            "p1": "$p_1$", "C1": "$C_1$", "side": "Side",
+            "mass_left": r"$m_{\mathrm{L}}$", "mass_right": r"$m_{\mathrm{R}}$",
+            "pin_left_1": r"$\kappa_1$", "pin_left_2": r"$\kappa_2$",
+            "pin_right": r"$\kappa_{\mathrm{R}}$",
+            "rms_force_L1": r"$F_{\mathrm{rms},\mathrm{L1}}$",
+            "rms_force_L2": r"$F_{\mathrm{rms},\mathrm{L2}}$",
+            "rms_force_R1": r"$F_{\mathrm{rms},\mathrm{R1}}$",
+            "ldos_left_acoustic": "Left acoustic LDOS", "ldos_left_gap": "Left gap LDOS",
+            "ldos_left_optical": "Left optical LDOS",
+            "ldos_right_acoustic": "Right acoustic LDOS", "ldos_right_gap": "Right gap LDOS",
+            "ldos_right_optical": "Right optical LDOS",
+        },
+        "values": {"system": {"topo": "topological", "primary": "primary control",
+                              "triv_mirror": "trivial mirror", "pure_pin": "pure pinning"}},
+    },
+    "table7_phase4_norm_audit.md": {
+        "headers": {"system": "System", "normalization": "Normalization",
+                    "beta": r"$\beta$", "R_s": r"$R_{\mathrm{s}}$",
+                    "se_R_s": r"$\mathrm{SE}(R_{\mathrm{s}})$",
+                    "J_F": r"$J_{\mathrm{F}}$", "J_R": r"$J_{\mathrm{R}}$",
+                    "G_avg": r"$G_{\mathrm{avg}}$"},
+        "values": {
+            "system": {"topo": "topological", "primary": "primary control"},
+            "normalization": {
+                "onsite": "on-site quartic", "bond_global": "bond, global RMS",
+                "bond_boundary": "bond, boundary RMS", "bond_edge": "bond, edge-mode",
+                "bond_energy": "bond, total energy",
+            },
+        },
+    },
+    "table8_phase5_disorder.md": {
+        "headers": {"sigma": r"$\sigma$", "disorder_class": "Class",
+                    "n_real": r"$N_{\mathrm{real}}$", "in_window_frac": "In-window fraction",
+                    "ipr_mean": r"$\overline{\mathrm{IPR}}$",
+                    "ipr_se": r"$\mathrm{SE}(\mathrm{IPR})$",
+                    "delta_omega2_abs_mean": r"$\overline{\lvert\Delta\omega^2\rvert}$",
+                    "chiral_residual_max": "Max chiral residual",
+                    "R_s_mean": r"$\overline{R_{\mathrm{s}}}$",
+                    "R_s_se": r"$\mathrm{SE}(R_{\mathrm{s}})$",
+                    "ci95_low": "95% CI low", "ci95_high": "95% CI high",
+                    "G_avg_mean": r"$\overline{G_{\mathrm{avg}}}$"},
+        "values": {"disorder_class": {"sts": "STS", "onsite": "on-site"}},
+    },
+    "table8b_phase5_paired.md": {
+        "headers": {"sigma": r"$\sigma$", "n_real": r"$N_{\mathrm{real}}$",
+                    "mean": r"Mean $\Delta R_{\mathrm{s}}$", "se": r"$\mathrm{SE}$",
+                    "ci95_low": "95% CI low", "ci95_high": "95% CI high",
+                    "fraction_negative": "Fraction negative"},
+    },
+    "table9_phase6_dt.md": {
+        "headers": {"dt": r"$\Delta t$", "system": "System", "R_s": r"$R_{\mathrm{s}}$",
+                    "se_R_s": r"$\mathrm{SE}(R_{\mathrm{s}})$", "J_F": r"$J_{\mathrm{F}}$",
+                    "J_F_se": r"$\mathrm{SE}(J_{\mathrm{F}})$", "J_R": r"$J_{\mathrm{R}}$",
+                    "J_R_se": r"$\mathrm{SE}(J_{\mathrm{R}})$",
+                    "G_avg": r"$G_{\mathrm{avg}}$",
+                    "exact_res_fwd_pct": "Exact residual forward (%)",
+                    "exact_res_rev_pct": "Exact residual reverse (%)",
+                    "max_abs_exact_res_pct": "Max exact residual (%)"},
+        "values": {"system": {"topo": "topological", "primary": "primary control"}},
+    },
+    "table10_validation_checks.md": {
+        "headers": {"check": "Check", "system": "System", "condition": "Condition",
+                    "n": "$n$", "value": "Value", "se": r"$\mathrm{SE}$", "note": "Note"},
+        "values": {
+            "system": {"topo": "topological", "primary": "primary control",
+                       "trivial": "trivial mirror"},
+            "condition": {
+                "Phase II sweep, lamD=0": r"Phase II sweep, $\lambda_{\mathrm{D}} = 0$",
+                "Phase III, lamD=0": r"Phase III, $\lambda_{\mathrm{D}} = 0$",
+                "Phase V, ordered harmonic": "Phase V, ordered harmonic",
+                "T_L=T_R=1, lamD=0.1": r"$T_{\mathrm{L}} = T_{\mathrm{R}} = 1$, $\lambda_{\mathrm{D}} = 0.1$",
+                "dT=0.4, 10-seed rerun": r"$\Delta T = 0.4$, 10-seed rerun",
+            },
+            "note": {"R_s consistent with 0": r"$R_{\mathrm{s}}$ consistent with 0",
+                     "J consistent with 0": "$J$ consistent with 0"},
+        },
+    },
+}
+
+
+def _format_float(v: float, floatfmt: str) -> str:
+    if np.isnan(v):
+        return "—"
+    if np.isposinf(v):
+        return r"$\infty$"
+    if np.isneginf(v):
+        return r"$-\infty$"
+    txt = format(float(v), floatfmt)
+    m = re.fullmatch(r"([+-]?\d+(?:\.\d+)?)e([+-]?\d+)", txt)
+    if m:
+        return rf"${m.group(1)}\times10^{{{int(m.group(2))}}}$"
+    if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", txt):
+        return "$" + txt + "$"
+    return txt
+
+
+def _present_string(s: str) -> str:
+    s = s.replace("BISL-SSH", "BISL–SSH")
+    s = s.replace("\\lambda_D", "\\lambda_{\\mathrm{D}}")
+    # Product notation such as "120 x 1.0e5 steps".
+    s = re.sub(
+        r"(\d+)\s+x\s+(\d+(?:\.\d+)?)e([+-]?\d+)",
+        lambda m: rf"${m.group(1)}\times{m.group(2)}\times10^{{{int(m.group(3))}}}$",
+        s,
+    )
+    s = re.sub(
+        r"(\d+(?:\.\d+)?)e([+-]?\d+)",
+        lambda m: rf"${m.group(1)}\times10^{{{int(m.group(2))}}}$",
+        s,
+    )
+    def fix_math(m: re.Match[str]) -> str:
+        x = m.group(1)
+        x = x.replace("\\lambda_D", "\\lambda_{\\mathrm{D}}")
+        x = re.sub(r"\s*=\s*", " = ", x)
+        x = re.sub(r"\s*(\\pm|\\times|\\approx|\\le|\\ge|\\ne)\s*", r" \1 ", x)
+        return "$" + x.strip() + "$"
+    s = re.sub(r"\$([^$]*)\$", fix_math, s)
+    if re.fullmatch(r"[0-9eE+\-−.,()/\s%^×±{}]+", s) and re.search(r"\d", s):
+        body = s.replace("−", "-").replace("±", r"\pm ").replace("×", r"\times ").replace("%", r"\%")
+        body = re.sub(r"\s+", " ", body).strip()
+        body = re.sub(r"\s*(\\pm|\\times)\s*", r" \1 ", body)
+        return "$" + body + "$"
+    return s
+
+
 def md_table(df: pd.DataFrame, path: Path, floatfmt: str = ".4g"):
-    """Write a simple GitHub-flavoured Markdown table without extra dependencies."""
+    """Write a GitHub-flavoured Markdown table with typeset headers."""
+    spec = TABLE_SPECS.get(path.name, {})
+    headers = spec.get("headers", {})
+    value_maps = spec.get("values", {})
     cols = list(df.columns)
-    lines = ["| " + " | ".join(cols) + " |",
+    lines = ["| " + " | ".join(headers.get(c, c) for c in cols) + " |",
              "|" + "|".join(["---"] * len(cols)) + "|"]
     for _, row in df.iterrows():
         vals = []
         for c in cols:
             v = row[c]
             if isinstance(v, (float, np.floating)):
-                if np.isnan(v):
-                    vals.append("—")
-                elif v == 0:
-                    vals.append("0")
-                else:
-                    vals.append(format(float(v), floatfmt))
+                vals.append(_format_float(float(v), floatfmt))
+            elif isinstance(v, (int, np.integer)) and not isinstance(v, bool):
+                vals.append(f"${int(v)}$")
             else:
-                vals.append(str(v))
+                s = str(v)
+                s = value_maps.get(c, {}).get(s, s)
+                vals.append(_present_string(s))
         lines.append("| " + " | ".join(vals) + " |")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -108,7 +319,7 @@ def figure1():
     ax.axhspan(1.0, 2.0, color="0.88", zorder=0)
     ax.axhline(np.sqrt(2.5), color=ORANGE, ls="--", lw=1.1)
     ax.plot([0.0], [np.sqrt(2.5)], marker="*", ms=9, color=ORANGE, ls="none",
-            label=r"edge mode $\omega=\sqrt{2.5}$")
+            label=r"edge mode $\omega = \sqrt{2.5}$")
     ax.set_xlim(-np.pi, np.pi)
     ax.set_ylim(0, 2.35)
     ax.set_xticks([-np.pi, 0, np.pi])
@@ -132,14 +343,14 @@ def figure1():
     ax.set_xlim(0.5, 20.5)
     ax.set_xlabel("Site index $n$")
     ax.set_ylabel(r"Mode weight $p_n$")
-    ax.set_title(r"$N=20$ in-gap mode")
+    ax.set_title(r"$N = 20$ in-gap mode")
     ax.legend(loc="lower left", frameon=False)
     ax.grid(alpha=0.25, which="both")
     panel(ax, "b")
 
     ax = axes[2]
-    for (ta, tb, col, ls, lab) in ((0.5, 2.0, BLUE, "-", r"$t_2>t_1$: $\nu=1$"),
-                                   (2.0, 0.5, ORANGE, "--", r"$t_1>t_2$: $\nu=0$")):
+    for (ta, tb, col, ls, lab) in ((0.5, 2.0, BLUE, "-", r"$t_2 > t_1$: $\nu = 1$"),
+                                   (2.0, 0.5, ORANGE, "--", r"$t_1 > t_2$: $\nu = 0$")):
         q = ta + tb * np.exp(-1j * k)
         ax.plot(q.real, q.imag, color=col, ls=ls, label=lab)
     ax.plot([0], [0], marker="+", color="k", ms=8, mew=1.4)
@@ -170,8 +381,8 @@ def figure2():
                     yerr=[r["R_s_se"] for r in sub], marker=mk, color=col,
                     label=lab)
     ax.axhline(0, color="0.4", lw=0.8)
-    ax.set_xlabel(r"On-site quartic strength $\lambda_D$")
-    ax.set_ylabel(r"Signed rectification $R_s$")
+    ax.set_xlabel(r"On-site quartic strength $\lambda_{\mathrm{D}}$")
+    ax.set_ylabel(r"Signed rectification $R_{\mathrm{s}}$")
     ax.set_title(r"Rectification vs anharmonicity ($n=3$)")
     ax.legend(frameon=False)
     ax.grid(alpha=0.25)
@@ -184,8 +395,8 @@ def figure2():
         ax.errorbar([r["lamD"] for r in sub], [r["G_avg"] * 1e3 for r in sub],
                     yerr=[0.5 * (r["J_F_se"] + r["J_R_se"]) / 1.0 * 1e3 for r in sub],
                     marker=mk, color=col, label=lab)
-    ax.set_xlabel(r"On-site quartic strength $\lambda_D$")
-    ax.set_ylabel(r"$G_{\mathrm{avg}}$ [$10^{-3}$]")
+    ax.set_xlabel(r"On-site quartic strength $\lambda_{\mathrm{D}}$")
+    ax.set_ylabel(r"$G_{\mathrm{avg}}$ ($10^{-3}$)")
     ax.set_title("Average conductance")
     ax.legend(frameon=False)
     ax.grid(alpha=0.25)
@@ -200,10 +411,10 @@ def figure2():
     ax.axhline(0, color="0.3", lw=0.8)
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["topological", "trivial mirror"])
-    ax.set_ylabel(r"Signed $R_s$")
+    ax.set_ylabel(r"Signed $R_{\mathrm{s}}$")
     ax.set_ylim(-0.023, 0.035)
-    ax.set_title(r"Baseline $R_s$ ($n=8$)")
-    ax.text(0.02, 0.94, r"mirror null: $R_{s,\mathrm{topo}}+R_{s,\mathrm{triv}}=+0.0067\pm0.0121$",
+    ax.set_title(r"Baseline $R_{\mathrm{s}}$ ($n = 8$)")
+    ax.text(0.02, 0.94, r"mirror null: $R_{\mathrm{s,topo}} + R_{\mathrm{s,triv}} = +0.0067 \pm 0.0121$",
             transform=ax.transAxes, ha="left", va="top", fontsize=6.8)
     ax.grid(alpha=0.25, axis="y")
     panel(ax, "c")
@@ -214,12 +425,12 @@ def figure2():
     jf = [base[k]["J_F"] * 1e3 for k in names]
     jr = [base[k]["J_R"] * 1e3 for k in names]
     ax.bar(x - width / 2, jf, width, color=BLUE, edgecolor="k", linewidth=0.5,
-           label=r"$|J_F|$")
+           label=r"$|J_{\mathrm{F}}|$")
     ax.bar(x + width / 2, jr, width, color=SKY, edgecolor="k", linewidth=0.5,
-           label=r"$|J_R|$")
+           label=r"$|J_{\mathrm{R}}|$")
     ax.set_xticks(x)
     ax.set_xticklabels(["topological", "trivial mirror"])
-    ax.set_ylabel(r"Current magnitude [$10^{-3}$]")
+    ax.set_ylabel(r"Current magnitude ($10^{-3}$)")
     ax.set_title("Baseline current magnitudes")
     ax.set_ylim(0, 2.6)
     ax.legend(frameon=False, loc="lower right", ncol=2)
@@ -248,10 +459,10 @@ def figure3():
     ax.axhline(0, color="0.3", lw=0.8)
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["topological", "primary\ncontrol"])
-    ax.set_ylabel(r"Signed $R_s$")
+    ax.set_ylabel(r"Signed $R_{\mathrm{s}}$")
     ax.set_ylim(-0.03, 0.205)
     ax.set_title("Revalidated rectification")
-    ax.text(0.5, 0.95, r"$\Delta R=-0.1769\pm0.0051$", transform=ax.transAxes,
+    ax.text(0.5, 0.95, r"$\Delta R = -0.1769 \pm 0.0051$", transform=ax.transAxes,
             ha="center", va="top", fontsize=7.5)
     ax.grid(alpha=0.25, axis="y")
     panel(ax, "a")
@@ -323,7 +534,7 @@ def figure4():
     ax.axhline(0, color="0.3", lw=0.8)
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
-    ax.set_ylabel(r"Signed $R_s$")
+    ax.set_ylabel(r"Signed $R_{\mathrm{s}}$")
     ax.set_ylim(-0.045, 0.215)
     ax.set_title("On-site vs four bond-anharmonicity models", fontsize=8.0)
     ax.legend(frameon=False, loc="upper right")
@@ -342,7 +553,7 @@ def figure4():
     ax.bar(x + 0.18, bp, 0.36, color=ORANGE, edgecolor="k", linewidth=0.5,
            label="primary control")
     ax.set_yscale("log")
-    ax.set_ylim(0.1, 12)
+    ax.set_ylim(0.1, 30)
     ax.set_xticks(x)
     ax.set_xticklabels(blabels)
     ax.set_ylabel(r"Matched bond coefficient $\beta$")
@@ -377,7 +588,7 @@ def figure5():
         ax.errorbar(sig, y, yerr=e, marker=mk, color=col, label=lab)
     ax.set_xlabel(r"Disorder strength $\sigma$")
     ax.set_ylabel(r"Mean $|\Delta\omega^2|$")
-    ax.set_title(r"Edge-mode spectral pinning ($N_{\mathrm{real}}=32$)")
+    ax.set_title(r"Edge-mode spectral pinning ($N_{\mathrm{real}} = 32$)")
     ax.legend(frameon=False)
     ax.grid(alpha=0.25)
     panel(ax, "a")
@@ -404,7 +615,7 @@ def figure5():
     ax.axhline(ordered, color="k", ls="--", lw=1.0, label="ordered baseline")
     ax.axhline(0, color="0.5", lw=0.7)
     ax.set_xlabel(r"Disorder strength $\sigma$")
-    ax.set_ylabel(r"Signed $R_s$")
+    ax.set_ylabel(r"Signed $R_{\mathrm{s}}$")
     ax.set_title("Rectification robustness (95% CI)")
     ax.legend(frameon=False, loc="lower right")
     ax.grid(alpha=0.25)
@@ -418,7 +629,7 @@ def figure5():
                 label=r"on-site $-$ STS")
     ax.axhline(0, color="0.3", ls="--", lw=0.9)
     ax.set_xlabel(r"Disorder strength $\sigma$")
-    ax.set_ylabel(r"Paired $\Delta R_s$")
+    ax.set_ylabel(r"Paired $\Delta R_{\mathrm{s}}$")
     ax.set_title("Paired disorder-class difference")
     ax.legend(frameon=False)
     ax.grid(alpha=0.25)
@@ -451,7 +662,7 @@ def figure6():
     ax.xaxis.set_minor_formatter(mticker.NullFormatter())
     ax.invert_xaxis()
     ax.set_xlabel(r"Timestep $\Delta t$ (finer $\rightarrow$)")
-    ax.set_ylabel(r"Signed $R_s$")
+    ax.set_ylabel(r"Signed $R_{\mathrm{s}}$")
     ax.set_title("Rectification vs timestep")
     ax.legend(frameon=False, loc="center right")
     ax.grid(alpha=0.25, which="major")
@@ -483,8 +694,8 @@ def figure6():
                               ("primary", ORANGE, "primary control")):
         jf = [by[k][sysname]["fwd"]["J"] * 1e3 for k in keys]
         jr = [abs(by[k][sysname]["rev"]["J"]) * 1e3 for k in keys]
-        ax.plot(dts, jf, "-o", color=col, label=lab + r" $|J_F|$")
-        ax.plot(dts, jr, "--s", color=col, alpha=0.75, label=lab + r" $|J_R|$")
+        ax.plot(dts, jf, "-o", color=col, label=lab + r" $|J_{\mathrm{F}}|$")
+        ax.plot(dts, jr, "--s", color=col, alpha=0.75, label=lab + r" $|J_{\mathrm{R}}|$")
     ax.set_xscale("log")
     ax.xaxis.set_major_locator(mticker.FixedLocator(dts))
     ax.xaxis.set_major_formatter(mticker.FixedFormatter([f"{d:g}" for d in dts]))
@@ -492,7 +703,7 @@ def figure6():
     ax.xaxis.set_minor_formatter(mticker.NullFormatter())
     ax.invert_xaxis()
     ax.set_xlabel(r"Timestep $\Delta t$ (finer $\rightarrow$)")
-    ax.set_ylabel(r"Current magnitude [$10^{-3}$]")
+    ax.set_ylabel(r"Current magnitude ($10^{-3}$)")
     ax.set_title("Current stability")
     ax.legend(frameon=False, fontsize=6.6, ncol=1, loc="lower left")
     ax.grid(alpha=0.25, which="major")

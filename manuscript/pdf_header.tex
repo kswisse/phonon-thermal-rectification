@@ -1,14 +1,17 @@
 % LaTeX preamble additions for the manuscript PDF build.
 % Used by manuscript/build_pdf.py with Pandoc and XeLaTeX.
 
+\usepackage{amsmath}
 \usepackage{fancyhdr}
 \usepackage{pdflscape}
 \usepackage{fontspec}
 
-% The monospace font must contain Greek letters and math symbols that
-% appear inside inline code.  The active-character definition below
-% covers the set-membership symbol, which Consolas does not contain.
-\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+% Use a serif-matched monospace face without a slashed zero for the few
+% remaining code identifiers.  The active-character definition covers
+% the set-membership symbol if it appears in a code span.
+\IfFontExistsTF{Latin Modern Mono}{\setmonofont{Latin Modern Mono}}{%
+  \IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}%
+}
 \catcode"2208=\active
 \def∈{\ensuremath{\in}}
 

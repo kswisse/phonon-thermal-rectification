@@ -1,5 +1,5 @@
-| contrast | estimate | se | z | interpretation |
+| Contrast | Estimate | $\mathrm{SE}$ | $z$ | Interpretation |
 |---|---|---|---|---|
-| same-bias signed difference R_topo - R_triv | -0.03001 | 0.01206 | -2.488 | not the mirror null; includes orientation/sign |
-| mirror null R_topo + R_triv (unpaired SE) | 0.00673 | 0.01206 | 0.5579 | consistent with zero |
-| mirror null R_topo + R_triv (paired by seed index) | 0.006841 | 0.008352 | 0.819 | consistent with zero |
+| Same-bias signed difference $R_{\mathrm{s,topo}} - R_{\mathrm{s,triv}}$ | $-0.03001$ | $0.01206$ | $-2.488$ | not the mirror null; includes orientation/sign |
+| Mirror null $R_{\mathrm{s,topo}} + R_{\mathrm{s,triv}}$ (unpaired SE) | $0.00673$ | $0.01206$ | $0.5579$ | consistent with zero |
+| Mirror null $R_{\mathrm{s,topo}} + R_{\mathrm{s,triv}}$ (paired by seed index) | $0.006841$ | $0.008352$ | $0.819$ | consistent with zero |

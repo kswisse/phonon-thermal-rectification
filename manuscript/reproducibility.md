@@ -7,7 +7,7 @@ This guide describes how to regenerate the manuscript figures and tables from th
 - Project root: `C:\anti\phonon`
 - Pre-manuscript Git checkpoint: `bc7435a` (`checkpoint: validated Phases I-VI state before manuscript`)
 - Earlier pre-validation checkpoint: `6670a85`
-- All quantities are dimensionless (`k_B = k = 1`).
+- All quantities are dimensionless ($k_{\mathrm{B}} = k = 1$).
 
 The source code and all original data are preserved. The manuscript build script reads files under `data/processed/` and `data/raw/` and writes only under `manuscript/`.
 
@@ -117,10 +117,10 @@ The original production scripts are listed in the root `reproducibility.md`. The
 ## 6. Numerical conventions
 
 - BAOAB Langevin splitting; production kernels use `fastmath=True`, validation kernels use `fastmath=False`.
-- Exact discrete thermostat work in Phase III revalidation and Phase VI: `ΔE_bath = (m/2)(v_after^2 - v_before^2)`.
-- Current: `J_{n+1/2} = -1/2 <(v_n + v_{n+1}) V'_n(r_n)>`.
-- Signed rectification: `R_s = (|J_F| - |J_R|) / (|J_F| + |J_R|)`.
-- Mirror null: `R_s,topo + R_s,triv,mirror = 0`, because mirror symmetry reverses the sign.
+- Exact discrete thermostat work in Phase III revalidation and Phase VI: $\Delta E_{\mathrm{bath}} = \frac{m}{2}\left[(v_{\mathrm{after}})^2 - (v_{\mathrm{before}})^2\right]$.
+- Current: $J_{n+1/2} = -\frac{1}{2}\langle (v_n + v_{n+1}) V'_n(r_n)\rangle$.
+- Signed rectification: $R_{\mathrm{s}} = (\lvert J_{\mathrm{F}}\rvert - \lvert J_{\mathrm{R}}\rvert)/(\lvert J_{\mathrm{F}}\rvert + \lvert J_{\mathrm{R}}\rvert)$.
+- Mirror null: $R_{\mathrm{s,topo}} + R_{\mathrm{s,triv,mirror}} = 0$, because mirror symmetry reverses the sign.
 - Phase II uncertainty: delta method on independent forward/reverse currents; paired mirror contrast uses raw seeds.
 - Phase III uncertainty: paired bootstrap over seed indices, 10,000 resamples.
 - Phase V uncertainty: 5,000 bootstrap resamples over 32 disorder realizations; `p_less_zero` is a fraction of negative paired differences, not a p-value.
