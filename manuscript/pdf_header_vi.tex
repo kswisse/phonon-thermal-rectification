@@ -1,0 +1,39 @@
+% Phần mở đầu LaTeX cho bản PDF tiếng Việt.
+% Dùng bởi manuscript/build_pdf.py với Pandoc và XeLaTeX.
+
+\usepackage{amsmath}
+\usepackage{fancyhdr}
+\usepackage{pdflscape}
+\usepackage{fontspec}
+
+% Font có đủ dấu tiếng Việt.  TeX Gyre Termes đi kèm TeX Live/TinyTeX.
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\emergencystretch=2em
+
+% Font đơn cách tương ứng không có số 0 gạch chéo cho vài định danh mã
+% còn lại.  Định nghĩa ký tự active bao phủ ký hiệu thuộc tập hợp nếu
+% nó xuất hiện trong code span.
+\IfFontExistsTF{Latin Modern Mono}{\setmonofont{Latin Modern Mono}}{%
+  \IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}%
+}
+\catcode"2208=\active
+\def∈{\ensuremath{\in}}
+
+% Đầu trang và chân trang cho trang dọc tiếng Việt.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Tôpô khối và chỉnh lưu nhiệt phi tuyến}
+\fancyhead[R]{\small\itshape Nguyen Dinh Trong Khang}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Không vẽ đầu trang/chân trang dọc trên trang ngang.
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\small\thepage}%
+}
+\AddToHook{env/landscape/begin}{\pagestyle{empty}}
+\AddToHook{env/landscape/after}{\pagestyle{fancy}}

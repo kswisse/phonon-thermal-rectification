@@ -6,9 +6,18 @@
 -- a bold manual caption.  Pandoc would make an implicit figure with
 -- caption "Figure N", which duplicates the manual caption in the PDF.
 -- Emit a centered image only, and keep the manual caption paragraph.
+local function is_figure_label(label)
+  return label:match("^Figure%s+%d+$") or label:match("^Hình%s+%d+$")
+end
+
+local function is_table_caption(text, number)
+  return text:match("^Table%s+" .. number .. "%.")
+      or text:match("^Bảng%s+" .. number .. "%.")
+end
+
 function Figure(el)
   local label = pandoc.utils.stringify(el.caption)
-  if label:match("^Figure%s+%d+$") then
+  if is_figure_label(label) then
     local block = el.content[1]
     local img = block and block.content and block.content[1]
     if img and img.t == "Image" then
@@ -58,7 +67,7 @@ function Blocks(blocks)
     local block = blocks[i]
     if block.t == "Table" and #out > 0
         and out[#out].t == "Para"
-        and pandoc.utils.stringify(out[#out]):match("^Table 1%.") then
+        and is_table_caption(pandoc.utils.stringify(out[#out]), "1") then
       local caption = out:remove(#out)
       out:insert(pandoc.RawBlock("latex", "\\begingroup\\scriptsize\\setlength{\\tabcolsep}{2pt}"))
       out:insert(caption)
@@ -67,7 +76,7 @@ function Blocks(blocks)
     else
       if block.t == "Table" and #out > 0
           and out[#out].t == "Para"
-          and pandoc.utils.stringify(out[#out]):match("^Table 4%.") then
+          and is_table_caption(pandoc.utils.stringify(out[#out]), "4") then
         -- Keep the two-row Table 4 on one page with its caption.
         local caption = out:remove(#out)
         out:insert(pandoc.RawBlock("latex", "\\newpage"))

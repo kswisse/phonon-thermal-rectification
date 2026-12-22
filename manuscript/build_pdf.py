@@ -1,11 +1,16 @@
-"""Build manuscript/manuscript.pdf from manuscript/manuscript.md.
+"""Build manuscript PDF from a Markdown source file.
 
 The build uses Pandoc and XeLaTeX.  It does not run simulations or change
 any data.  It runs from the manuscript directory so that the relative
 figure paths in the Markdown source resolve to manuscript/figures/.
+
+By default it builds manuscript/manuscript.pdf from manuscript/manuscript.md.
+Use --source, --output, and --header to build another edition, for example
+the Vietnamese edition (manuscript/manuscript_vi.pdf).
 """
 from __future__ import annotations
 
+import argparse
 import os
 import shutil
 import subprocess
@@ -42,18 +47,30 @@ def ensure_tex_on_path() -> dict[str, str]:
     raise SystemExit("xelatex was not found; install TinyTeX (quarto install tinytex)")
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", default=str(SOURCE), help="Markdown source file")
+    parser.add_argument("--output", default=str(OUTPUT), help="PDF output file")
+    parser.add_argument("--header", default=str(HEADER), help="LaTeX header file")
+    return parser.parse_args()
+
+
 def main() -> int:
+    args = parse_args()
+    source = Path(args.source).resolve()
+    output = Path(args.output).resolve()
+    header = Path(args.header).resolve()
     env = ensure_tex_on_path()
     command = [
         find_pandoc(),
-        str(SOURCE),
+        str(source),
         "--from",
         "markdown+tex_math_dollars",
         "--pdf-engine=xelatex",
         "--resource-path",
         str(HERE),
         "--include-in-header",
-        str(HEADER),
+        str(header),
         "--lua-filter",
         str(FILTER),
         "-V",
@@ -65,11 +82,11 @@ def main() -> int:
         "-V",
         "urlcolor=blue",
         "-o",
-        str(OUTPUT),
+        str(output),
     ]
     result = subprocess.run(command, cwd=HERE, env=env)
     if result.returncode == 0:
-        print(f"Wrote {OUTPUT}")
+        print(f"Wrote {output}")
     return result.returncode
 
 
