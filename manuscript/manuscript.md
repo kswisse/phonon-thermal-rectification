@@ -204,7 +204,7 @@ The phases use different numerical settings. Table 1 summarizes them. Three diff
 **Table 1.** Simulation protocols by phase. Full parameters are in [tables/table1_protocols.md](tables/table1_protocols.md); machine-readable values are in [tables/table1_protocols.csv](tables/table1_protocols.csv).
 
 | Phase | System | N | Potential | dt | Equilibration | Production | Seeds/direction | Integrator |
-|---|---|---:|---|---:|---|---|---|---|
+|-----|--------------|----:|---------|-----:|--------------|--------------|----------|----------|
 | I | BISL harmonic | 20, 21 | harmonic | — | — | — | — | exact diagonalization |
 | II | BISL baseline | 20 | on-site, `λ_D=0.1` | 0.05 | `2.0 × 10^7` steps | `120 × 10^5` steps | 8 | BAOAB, `fastmath=True` |
 | II | BISL sweep | 20 | on-site, `λ_D=0`–0.4 | 0.05 | `1.5 × 10^7` steps | `80 × 10^5` steps | 3 | BAOAB, `fastmath=True` |
@@ -249,7 +249,7 @@ Table 2 and Figure 1 summarize the edge-mode diagnostics. The `N = 20` topologic
 **Table 2.** Phase I topology and edge-mode diagnostics. The `N = 20` trivial chain is a mirror of the topological chain and also has one in-gap mode. Full table: [tables/table2_topology_diagnostics.md](tables/table2_topology_diagnostics.md).
 
 | Configuration | `N` | `m_1, m_2` | `t_1, t_2` | `ν` | Gap `ω^2` | `n_edge` | Edge mode(s) |
-|---|---:|---|---|---:|---|---:|---|
+|------------|----:|-------|-------|---:|------|------:|--------------------|
 | `N20_topo` | 20 | 0.5, 2.0 | 0.5, 2.0 | 1 | (1, 4) | 1 | `ω=1.58114`, IPR 0.78465, left |
 | `N20_triv` | 20 | 2.0, 0.5 | 2.0, 0.5 | 0 | (1, 4) | 1 | `ω=1.58114`, IPR 0.78465, right |
 | `N21_topo` | 21 | 0.5, 2.0 | 0.5, 2.0 | 1 | (1, 4) | 2 | `ω^2=2.499998, 2.500002`, IPR 0.3923 |
@@ -268,12 +268,12 @@ At the baseline point (`N = 20`, `T_L = 1.5`, `T_R = 0.5`, `λ = 0.01`, `λ_D = 
 **Table 3.** Phase II baseline currents (`×10^{-3}`) and the mirror contrast. The mirror null is the sum of the two signed coefficients because mirror symmetry reverses the sign. The same-bias difference is not the mirror test. Full tables: [tables/table3_phase2_baseline.md](tables/table3_phase2_baseline.md), [tables/table3b_phase2_mirror_contrasts.md](tables/table3b_phase2_mirror_contrasts.md).
 
 | System | `J_F` | `|J_R|` | `R_s` | `G_avg` |
-|---|---:|---:|---:|---:|
+|----------|----------:|----------:|------------:|----------:|
 | Topological | 2.1315 ± 0.0211 | 2.1817 ± 0.0242 | -0.01164 ± 0.00743 | 2.1566 × 10^{-3} |
 | Trivial mirror | 2.2024 ± 0.0278 | 2.1229 ± 0.0302 | +0.01837 ± 0.00950 | 2.1626 × 10^{-3} |
 
 | Contrast | Estimate | Standard error | Interpretation |
-|---|---:|---:|---|
+|------------------|---------:|---------------:|------------------------------|
 | Mirror null `R_s,topo + R_s,triv` (unpaired) | +0.00673 | 0.01206 | Consistent with zero (`z = 0.56`) |
 | Mirror null (paired by seed index) | +0.00684 | 0.00835 | Consistent with zero (`z = 0.82`) |
 | Same-bias signed difference `R_s,topo - R_s,triv` | -0.03001 | 0.01206 | Not the mirror null (`z = -2.49`) |
@@ -376,7 +376,7 @@ The Phase VI timestep validation uses `dt = 0.05, 0.025, 0.0125, 0.00625`, eight
 **Table 8.** Phase VI timestep validation. `R_s` uses eight seeds per direction. Residuals are exact discrete OU work relative to `|J|`. Full table: [tables/table9_phase6_dt.md](tables/table9_phase6_dt.md).
 
 | `dt` | System | `R_s` | `|J_F|` (`×10^{-3}`) | `|J_R|` (`×10^{-3}`) | Max exact residual |
-|---:|---|---:|---:|---:|---:|
+|----:|---------------|-----------------:|---------:|---------:|-------------|
 | 0.05 | Topological | -0.0022 ± 0.0149 | 2.151 | 2.160 | 0.0501% |
 | 0.05 | Primary | +0.1824 ± 0.0109 | 2.478 | 1.713 | 0.0164% |
 | 0.025 | Topological | -0.0073 ± 0.0125 | 2.097 | 2.128 | 0.0109% |

@@ -53,6 +53,16 @@ This writes:
 
 The script contains no random number generation and no simulation calls. Figures are saved at 300 dpi as PNG and as vector PDF.
 
+## 3b. Build the manuscript PDF
+
+`manuscript/manuscript.pdf` is built from `manuscript/manuscript.md` with Pandoc and XeLaTeX:
+
+```bash
+python manuscript/build_pdf.py
+```
+
+The build runs from the `manuscript/` directory so that the image links in the Markdown source resolve to the PNG files in `manuscript/figures/`. The build needs `pandoc` and `xelatex` (for example, TinyTeX installed with `quarto install tinytex`). The file `manuscript/pdf_header.tex` sets the running header and footer and keeps landscape pages free of the portrait header. The file `manuscript/pdf_layout.lua` prevents duplicate figure captions and places Table 1 on its own landscape page with its caption. The build does not run simulations or change any data.
+
 ## 4. Inputs used by the manuscript
 
 Processed summaries:

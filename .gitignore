@@ -27,5 +27,7 @@ Thumbs.db
 credentials*.json
 secrets*.json
 
-# Local review archive
+# Local review archive and temporary build inputs
 manuscript_review_bundle.zip
+manuscript (1).pdf
+.quarto/

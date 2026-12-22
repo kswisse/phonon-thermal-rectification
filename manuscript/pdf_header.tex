@@ -1,0 +1,35 @@
+% LaTeX preamble additions for the manuscript PDF build.
+% Used by manuscript/build_pdf.py with Pandoc and XeLaTeX.
+
+\usepackage{fancyhdr}
+\usepackage{pdflscape}
+\usepackage{fontspec}
+
+% The monospace font must contain Greek letters and math symbols that
+% appear inside inline code.  The active-character definition below
+% covers the set-membership symbol, which Consolas does not contain.
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\catcode"2208=\active
+\def∈{\ensuremath{\in}}
+
+% Running header and footer for portrait pages.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Bulk Topology and Nonlinear Thermal Rectification}
+\fancyhead[R]{\small\itshape Nguyen Dinh Trong Khang}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Do not paint the portrait header/footer on a landscape page.
+% pdflscape rotates the page, so a portrait header would appear as
+% vertical text along the page edge.  Keep landscape pages clean and
+% restore the normal style after the landscape environment ends.
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\small\thepage}%
+}
+% Use the LaTeX environment hooks; recent pdflscape uses these hooks.
+\AddToHook{env/landscape/begin}{\pagestyle{empty}}
+\AddToHook{env/landscape/after}{\pagestyle{fancy}}
